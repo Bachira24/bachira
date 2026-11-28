@@ -199,18 +199,23 @@
             }
         }
         
+        /* Le bouton pulse en taille, et son glow (::after) pulse en opacité.
+           On n'anime plus box-shadow directement : ça forçait le navigateur à tout redessiner à chaque image. */
         @keyframes pulse {
-            0% {
+            0%, 100% {
                 transform: scale(1);
-                box-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
             }
             50% {
                 transform: scale(1.05);
-                box-shadow: 0 0 26px rgba(255, 255, 255, 0.45);
             }
-            100% {
-                transform: scale(1);
-                box-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
+        }
+
+        @keyframes glowPulse {
+            0%, 100% {
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
             }
         }
         
@@ -513,6 +518,23 @@
             width: 260px;
         }
 
+        .contact-btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            box-shadow: 0 0 26px rgba(255, 255, 255, 0.45);
+            opacity: 0;
+            pointer-events: none;
+            animation: glowPulse 3s ease-in-out 3s infinite;
+        }
+
+        /* Menu Contact ouvert : on met en pause ce qui bouge derrière, inutile de le calculer */
+        body.modal-open .contact-btn,
+        body.modal-open .contact-btn::after {
+            animation-play-state: paused;
+        }
+
         .contact-btn:hover {
             background-color: #f0f0f0;
             transform: translateY(-2px);
@@ -536,14 +558,15 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background-color: rgba(6, 9, 22, 0.8); /* Fond sombre teinté bleu nuit, comme le site */
+            /* Fond sombre teinté bleu nuit, comme le site. Pas de flou (backdrop-filter) :
+               c'était ce qui rendait l'animation saccadée, le flou est recalculé à chaque image. */
+            background-color: rgba(6, 9, 22, 0.9);
             opacity: 0;
             visibility: hidden;
             /* visibility attend la fin du fondu pour que la fermeture soit douce */
             transition: opacity 0.3s ease, visibility 0s linear 0.3s;
             z-index: 100;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            will-change: opacity;
         }
 
         .overlay.active {
@@ -565,6 +588,7 @@
             opacity: 0;
             visibility: hidden;
             transition: transform 0.3s ease, opacity 0.3s ease, visibility 0s linear 0.3s;
+            will-change: transform, opacity;
             flex-direction: column;
             width: 90%;
             max-width: 900px;
@@ -952,6 +976,7 @@
                     isOpen = true;
                     overlay.classList.add('active');
                     socialContainer.classList.add('active'); // Les animations d'entrée sont gérées en CSS
+                    document.body.classList.add('modal-open');
 
                     document.body.style.overflow = 'hidden'; // Empêcher le défilement
                 }
@@ -961,6 +986,7 @@
                     isOpen = false;
                     overlay.classList.remove('active');
                     socialContainer.classList.remove('active');
+                    document.body.classList.remove('modal-open');
 
                     document.body.style.overflow = ''; // Rétablir le défilement
                 }
@@ -995,22 +1021,26 @@
             }
             
             // Effet de parallaxe subtil
+            // Mis à jour au plus une fois par image, et coupé quand le menu Contact est ouvert
+            const logo = document.querySelector('.logo');
+            const videoContainer = document.querySelector('.video-container');
+            let parallaxFrame = null;
             document.addEventListener('mousemove', function(e) {
-                const logo = document.querySelector('.logo');
-                const videoContainer = document.querySelector('.video-container');
-                
+                if (parallaxFrame || document.body.classList.contains('modal-open')) return;
+
                 // Calcul de la position relative de la souris
                 const mouseX = e.clientX / window.innerWidth - 0.5;
                 const mouseY = e.clientY / window.innerHeight - 0.5;
-                
-                // Effet de parallaxe
-                if (logo) {
-                    logo.style.transform = `perspective(800px) rotateY(${10 + mouseX * 5}deg) rotateX(${5 - mouseY * 5}deg)`;
-                }
-                
-                if (videoContainer) {
-                    videoContainer.style.transform = `translateX(${mouseX * -10}px) translateY(${mouseY * -10}px)`;
-                }
+
+                parallaxFrame = requestAnimationFrame(function() {
+                    parallaxFrame = null;
+                    if (logo) {
+                        logo.style.transform = `perspective(800px) rotateY(${10 + mouseX * 5}deg) rotateX(${5 - mouseY * 5}deg)`;
+                    }
+                    if (videoContainer) {
+                        videoContainer.style.transform = `translateX(${mouseX * -10}px) translateY(${mouseY * -10}px)`;
+                    }
+                });
             });
             
             // Animation d'entrée avec zoom pour le texte du titre
