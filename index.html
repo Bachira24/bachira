@@ -775,6 +775,35 @@
             position: relative;
         }
 
+        /* Section "My edits" : la playlist, plus grande que la vidéo du haut, même glow blanc */
+        .playlist-container {
+            width: 100%;
+            max-width: 860px;
+            margin-top: 40px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 0 24px rgba(255, 255, 255, 0.2);
+        }
+
+        .playlist-link {
+            display: inline-block;
+            margin-top: 35px;
+            padding: 16px 32px;
+            background-color: white;
+            color: #000;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .playlist-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 26px rgba(255, 255, 255, 0.45);
+        }
+
         iframe {
             display: block; /* Évite l'espace vide sous la vidéo */
             width: 100%;
@@ -957,7 +986,23 @@
                 </a>
             </div>
         </div>
-        
+
+        <div class="after-section" id="edits-section">
+            <h2 class="headline">My edits</h2>
+            <div class="playlist-container">
+                <!-- Lecteur de la playlist YouTube : se met à jour tout seul quand tu ajoutes une vidéo -->
+                <iframe
+                    src="https://www.youtube.com/embed/videoseries?list=PLVfT-IEHW1d0"
+                    title="Bachira - Playlist de montages"
+                    allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    loading="lazy"
+                    allowfullscreen>
+                </iframe>
+            </div>
+            <a href="https://www.youtube.com/playlist?list=PLVfT-IEHW1d0" target="_blank" class="playlist-link">See the full playlist</a>
+        </div>
+
         <div class="after-section">
             <h2 class="headline">Software</h2>
             <div class="software-container">
