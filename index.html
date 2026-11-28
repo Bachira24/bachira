@@ -18,6 +18,10 @@
         /* Import de la police Montserrat */
         @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap');
 
+        html {
+            scrollbar-gutter: stable; /* La page ne saute pas quand le menu Contact bloque le défilement */
+        }
+
         body {
             background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 25%, #16213e 50%, #0f0f23 75%, #000000 100%);
             background-attachment: fixed;
@@ -532,17 +536,20 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background-color: rgba(0, 0, 0, 0.85); /* Fond noir plus opaque */
+            background-color: rgba(6, 9, 22, 0.8); /* Fond sombre teinté bleu nuit, comme le site */
             opacity: 0;
             visibility: hidden;
-            transition: opacity 0.4s ease;
+            /* visibility attend la fin du fondu pour que la fermeture soit douce */
+            transition: opacity 0.3s ease, visibility 0s linear 0.3s;
             z-index: 100;
-            backdrop-filter: blur(5px);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
         }
-        
+
         .overlay.active {
             opacity: 1;
             visibility: visible;
+            transition: opacity 0.3s ease, visibility 0s;
         }
         
         .social-container {
@@ -553,11 +560,11 @@
             position: fixed;
             top: 50%;
             left: 50%;
-            transform: translate(-50%, -50%) scale(0.9);
+            transform: translate(-50%, -50%) scale(0.96);
             z-index: 200;
             opacity: 0;
             visibility: hidden;
-            transition: transform 0.5s ease, opacity 0.5s ease;
+            transition: transform 0.3s ease, opacity 0.3s ease, visibility 0s linear 0.3s;
             flex-direction: column;
             width: 90%;
             max-width: 900px;
@@ -590,22 +597,31 @@
             width: 100%;
             letter-spacing: 1px;
             text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
-            opacity: 0;
-            transform: translateY(-20px);
-            transition: opacity 0.5s ease, transform 0.5s ease;
             font-family: 'Montserrat', sans-serif;
         }
-        
+
         .social-container.active .platform-title {
-            opacity: 1;
-            transform: translateY(0);
-            transition-delay: 0.1s;
+            animation: modalItemIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s backwards;
         }
-        
+
         .social-container.active {
             opacity: 1;
             visibility: visible;
             transform: translate(-50%, -50%) scale(1);
+            transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.35s ease, visibility 0s;
+        }
+
+        /* Entrée du titre et des icônes : légère montée + fondu, l'une après l'autre.
+           "backwards" ne bloque pas le style après l'animation, donc le survol marche. */
+        @keyframes modalItemIn {
+            from {
+                opacity: 0;
+                transform: translateY(16px) scale(0.94);
+            }
+            to {
+                opacity: 1;
+                transform: none;
+            }
         }
 
         .social-icon {
@@ -619,36 +635,31 @@
             background-color: rgba(255, 255, 255, 0.12);
             border-radius: 20px;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
             position: relative;
             overflow: hidden;
             margin: 5px;
-            transform: translateX(-50px) scale(0.7);
-            opacity: 0;
-            backdrop-filter: blur(5px);
             box-shadow: 0 4px 25px rgba(0, 0, 0, 0.2);
         }
-        
+
         .social-container.active .social-icon {
-            transform: translateX(0) scale(1);
-            opacity: 1;
-            transition: transform 0.5s ease, opacity 0.5s ease;
+            animation: modalItemIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
         }
-        
+
         .social-container.active .social-icon:nth-child(1) {
-            transition-delay: 0.1s;
+            animation-delay: 0.16s;
         }
         .social-container.active .social-icon:nth-child(2) {
-            transition-delay: 0.2s;
+            animation-delay: 0.22s;
         }
         .social-container.active .social-icon:nth-child(3) {
-            transition-delay: 0.3s;
+            animation-delay: 0.28s;
         }
         .social-container.active .social-icon:nth-child(4) {
-            transition-delay: 0.4s;
+            animation-delay: 0.34s;
         }
         .social-container.active .social-icon:nth-child(5) {
-            transition-delay: 0.5s;
+            animation-delay: 0.4s;
         }
 
         .social-icon::before {
@@ -664,7 +675,7 @@
         }
 
         .social-icon:hover {
-            transform: translateY(-5px) scale(1.1);
+            transform: translateY(-5px) scale(1.06);
             box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
         }
         
@@ -711,7 +722,7 @@
         }
 
         .social-icon.tiktok {
-            background-color: rgba(0, 0, 0, 0.2);
+            background-color: rgba(255, 255, 255, 0.1); /* Visible sur le fond sombre, comme les autres */
         }
 
         .social-icon.instagram {
@@ -931,8 +942,7 @@
             const contactBtn = document.getElementById('contactBtn');
             const socialContainer = document.getElementById('socialContainer');
             const overlay = document.getElementById('overlay');
-            const socialIcons = document.querySelectorAll('.social-icon');
-            
+
             // S'assurer que les éléments existent avant d'ajouter des écouteurs d'événements
             if (contactBtn && socialContainer && overlay) {
                 let isOpen = false;
@@ -941,16 +951,8 @@
                 function openSocialModal() {
                     isOpen = true;
                     overlay.classList.add('active');
-                    socialContainer.classList.add('active');
-                    
-                    // Animation des icônes avec délai croissant
-                    socialIcons.forEach((icon, index) => {
-                        setTimeout(() => {
-                            icon.style.transform = 'translateX(0) scale(1)';
-                            icon.style.opacity = '1';
-                        }, index * 100);
-                    });
-                    
+                    socialContainer.classList.add('active'); // Les animations d'entrée sont gérées en CSS
+
                     document.body.style.overflow = 'hidden'; // Empêcher le défilement
                 }
                 
@@ -959,13 +961,7 @@
                     isOpen = false;
                     overlay.classList.remove('active');
                     socialContainer.classList.remove('active');
-                    
-                    // Réinitialiser les icônes
-                    socialIcons.forEach(icon => {
-                        icon.style.transform = 'translateX(-50px) scale(0.7)';
-                        icon.style.opacity = '0';
-                    });
-                    
+
                     document.body.style.overflow = ''; // Rétablir le défilement
                 }
                 
@@ -988,9 +984,11 @@
                 // Fermer la modale quand on clique sur l'overlay
                 overlay.addEventListener('click', closeSocialModal);
                 
-                // Empêcher la propagation des clics depuis le conteneur
+                // Un clic à côté des icônes ferme aussi la modale
                 socialContainer.addEventListener('click', function(e) {
-                    e.stopPropagation();
+                    if (!e.target.closest('.social-icon')) {
+                        closeSocialModal();
+                    }
                 });
             } else {
                 console.error('Éléments contactBtn ou socialContainer non trouvés dans le DOM');
