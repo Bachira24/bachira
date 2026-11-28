@@ -476,6 +476,17 @@
             object-fit: contain;
             mix-blend-mode: multiply;
         }
+
+        /* Le logo Blender n'a pas de fond : on lui fait une tuile sombre comme les icônes Adobe */
+        .software-image.blender {
+            background-color: #1c1f2b;
+        }
+
+        .software-image.blender img {
+            width: 72%;
+            height: 72%;
+            mix-blend-mode: normal;
+        }
         
         .software-name {
             font-size: 24px;
@@ -961,6 +972,12 @@
                         <img src="./aftereffects.png" alt="Adobe After Effects">
                     </div>
                     <div class="software-name">After Effects</div>
+                </div>
+                <div class="software-card">
+                    <div class="software-image blender">
+                        <img src="./blender.svg" alt="Blender">
+                    </div>
+                    <div class="software-name">Blender</div>
                 </div>
             </div>
         </div>
