@@ -775,6 +775,87 @@
             position: relative;
         }
 
+        /* Miniature de la playlist : un clic ouvre la playlist sur YouTube */
+        .playlist-card {
+            display: block;
+            aspect-ratio: 16 / 9;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .playlist-card img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        /* Léger dégradé en bas pour que le badge reste lisible */
+        .playlist-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 40%);
+            pointer-events: none;
+        }
+
+        .playlist-play {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 72px;
+            height: 72px;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.92);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.35);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            z-index: 1;
+        }
+
+        .playlist-play svg {
+            width: 34px;
+            height: 34px;
+            fill: #000;
+            margin-left: 4px; /* centre visuellement le triangle */
+        }
+
+        .playlist-badge {
+            position: absolute;
+            right: 12px;
+            bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            background-color: rgba(0, 0, 0, 0.75);
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            z-index: 1;
+        }
+
+        .playlist-badge svg {
+            width: 18px;
+            height: 18px;
+            fill: white;
+        }
+
+        .playlist-card:hover img {
+            transform: scale(1.04);
+        }
+
+        .playlist-card:hover .playlist-play {
+            transform: translate(-50%, -50%) scale(1.1);
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.55);
+        }
+
         iframe {
             display: block; /* Évite l'espace vide sous la vidéo */
             width: 100%;
@@ -928,16 +1009,17 @@
             </div>
             
             <div class="right-section">
-                <div class="video-container">
-                    <!-- Lecteur de la playlist "montages" : se met à jour tout seul quand tu ajoutes une vidéo -->
-                    <iframe
-                        src="https://www.youtube.com/embed/videoseries?list=PLVfT-IEHW1d0"
-                        title="Bachira - Playlist de montages"
-                        allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        referrerpolicy="strict-origin-when-cross-origin"
-                        allowfullscreen>
-                    </iframe>
-                </div>
+                <!-- Miniature cliquable : ouvre la playlist "montages" sur YouTube dans un nouvel onglet -->
+                <a class="video-container playlist-card" href="https://www.youtube.com/playlist?list=PLVfT-IEHW1d0" target="_blank" rel="noopener" aria-label="Watch my editing playlist on YouTube">
+                    <img src="./playlist-cover.jpg" alt="Playlist de montages de Bachira">
+                    <span class="playlist-play" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M8 5v14l11-7z"/></svg>
+                    </span>
+                    <span class="playlist-badge">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 6h12v2H3zm0 4h12v2H3zm0 4h8v2H3zm14-4v8l5-4z"/></svg>
+                        Playlist
+                    </span>
+                </a>
             </div>
 
         </div>
