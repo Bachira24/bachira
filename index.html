@@ -48,7 +48,7 @@
         }
 
         .container {
-            max-width: 1200px;
+            max-width: 1260px; /* un peu plus large pour écarter le texte et la vidéo sans couper le titre */
             margin: 0 auto;
             padding: 0 15px 50px 15px;
             opacity: 0;
@@ -315,7 +315,7 @@
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
-            gap: 40px;
+            gap: 70px; /* espace entre le texte et la vidéo */
             min-height: auto;
             padding-bottom: 50px;
             align-items: center;
@@ -869,6 +869,7 @@
         @media (max-width: 768px) {
             .main-content {
                 flex-direction: column;
+                gap: 40px; /* sur mobile, l'écart vertical reste comme avant */
                 min-height: auto;
                 padding-bottom: 30px;
             }
